@@ -40,5 +40,13 @@ class AppServiceProvider extends ServiceProvider
             \App\Events\PaymentSettled::class,
             \App\Listeners\ProcessMembershipActivation::class
         );
+
+        // Global Laravel Gate/Policy bypass for developer super-role (future-proof across all future policies)
+        \Illuminate\Support\Facades\Gate::before(function ($user, string $ability) {
+            if ($user && method_exists($user, 'isDeveloper') && $user->isDeveloper()) {
+                return true;
+            }
+            return null;
+        });
     }
 }

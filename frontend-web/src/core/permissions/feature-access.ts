@@ -45,6 +45,7 @@ export const FEATURE_PERMISSIONS: Record<FeatureKey, Permission[]> = {
 };
 
 export function canAccessFeature(role: AppRole, feature: FeatureKey): boolean {
+  if (role === ROLES.DEVELOPER) return true;
   return FEATURE_ROLES[feature]?.includes(role) ?? false;
 }
 

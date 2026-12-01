@@ -4,15 +4,15 @@ import {
   Calendar,
   Users,
   FileText,
-  MessageSquare,
   AlertCircle,
-  Stethoscope,
-  Crown,
   Settings,
-  Store,
   BookOpen,
+  Terminal,
+  UserCog,
+  Sparkles,
+  ShieldCheck,
 } from "lucide-react";
-import { ROLES, type AppRole } from "@/core/permissions/roles";
+import { ROLES, ROLE_LABELS, type AppRole } from "@/core/permissions/roles";
 
 export interface MenuItem {
   label: string;
@@ -98,11 +98,76 @@ export const MENU: AppMenu = {
       { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard/doctor" },
     ],
     [ROLES.DEVELOPER]: [
+      { label: "Developer Center", icon: Terminal, href: "/dashboard/developer" },
+      { label: "CRUD /imam-ariadi", icon: UserCog, href: "/dashboard/developer?tab=profile" },
       { label: "REST API Docs", icon: FileText, href: "/docs-api" },
+      { label: "Profil Creator", icon: Sparkles, href: "/imam-ariadi" },
     ],
   },
 };
 
+export interface DynamicRolePortal {
+  role: string;
+  label: string;
+  defaultHref: string;
+  links: { label: string; href: string }[];
+}
+
+/**
+ * Dynamically aggregates every role and menu defined in MENU.root (excluding developer).
+ * Any future role/menu added by another developer automatically appears for Developer Mode.
+ */
+export function getDynamicRolePortals(): DynamicRolePortal[] {
+  const portals: DynamicRolePortal[] = [];
+
+  for (const [roleKey, roleMenus] of Object.entries(MENU.root)) {
+    if (roleKey === ROLES.DEVELOPER || !Array.isArray(roleMenus) || roleMenus.length === 0) {
+      continue;
+    }
+
+    const links: { label: string; href: string }[] = [];
+    const seen = new Set<string>();
+
+    for (const item of roleMenus) {
+      if (item.href && !seen.has(item.href)) {
+        seen.add(item.href);
+        links.push({ label: item.label, href: item.href });
+      }
+      if (Array.isArray(item.submenu)) {
+        for (const sub of item.submenu) {
+          if (sub.href && !seen.has(sub.href)) {
+            seen.add(sub.href);
+            links.push({ label: sub.label, href: sub.href });
+          }
+        }
+      }
+    }
+
+    const roleLabel = ROLE_LABELS[roleKey as AppRole] || roleKey;
+    portals.push({
+      role: roleKey,
+      label: roleLabel,
+      defaultHref: links[0]?.href || `/dashboard/${roleKey}`,
+      links,
+    });
+  }
+
+  return portals;
+}
+
 export function getMenuItems(role: Exclude<AppRole, "guest">): MenuItem[] {
-  return MENU.root[role] ?? [];
+  const base = MENU.root[role] ?? [];
+  if (role !== ROLES.DEVELOPER) {
+    return base;
+  }
+
+  // Developer Mode auto-inherits all role menus dynamically (future-proof)
+  const inheritedGroups: MenuItem[] = getDynamicRolePortals().map((portal) => ({
+    label: `Portal ${portal.label}`,
+    icon: ShieldCheck,
+    href: portal.defaultHref,
+    submenu: portal.links,
+  }));
+
+  return [...base, ...inheritedGroups];
 }

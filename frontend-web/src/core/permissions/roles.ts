@@ -32,7 +32,7 @@ export function normalizeRole(raw?: string | null): AppRole {
 
 export function getDefaultDashboardPath(role?: AppRole | string | null): string {
   const normalized = normalizeRole(role);
-  if (normalized === ROLES.DEVELOPER) return "/docs-api";
+  if (normalized === ROLES.DEVELOPER) return "/dashboard/developer";
   if (normalized === ROLES.DOCTOR) return "/dashboard/doctor";
   if (normalized === ROLES.CLINIC) return "/dashboard/clinic";
   return "/dashboard/user";

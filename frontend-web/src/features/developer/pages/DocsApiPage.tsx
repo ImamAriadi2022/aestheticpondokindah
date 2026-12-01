@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { API_BASE } from "@/core/api/apiConfig";
+import { clearSessionStorage, touchSessionLastActive } from "@/core/auth/services/sessionTtl";
 import { ShieldCheck, Lock, LogOut, ArrowLeft, Terminal, CheckCircle, AlertCircle, Eye, EyeOff } from "lucide-react";
 
 declare global {
@@ -17,8 +18,8 @@ export default function DocsApiPage() {
   const [devToken, setDevToken] = useState<string>("");
 
   // Login form state
-  const [email, setEmail] = useState("imamariadi775@gmail.com");
-  const [password, setPassword] = useState("Persib1933");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export default function DocsApiPage() {
 
       if (storedToken && storedUser) {
         const parsed = JSON.parse(storedUser);
-        if (parsed?.role === "developer" || parsed?.email?.toLowerCase() === "imamariadi775@gmail.com") {
+        if (parsed?.role?.toLowerCase?.() === "developer") {
           setDevUser(parsed);
           setDevToken(storedToken);
           setIsAuthenticated(true);
@@ -153,15 +154,15 @@ export default function DocsApiPage() {
         throw new Error(data.message || "Email atau password salah.");
       }
 
-      const userRole = data.user?.role;
-      const userEmail = data.user?.email?.toLowerCase();
+      const userRole = data.user?.role?.toLowerCase?.();
 
-      if (userRole !== "developer" && userEmail !== "imamariadi775@gmail.com") {
+      if (userRole !== "developer") {
         throw new Error("Akses ditolak: Hanya akun Developer yang berhak membuka API Documentation & Test Console.");
       }
 
       localStorage.setItem("apident:token", data.token);
       localStorage.setItem("apident:user", JSON.stringify(data.user));
+      touchSessionLastActive();
 
       setDevUser(data.user);
       setDevToken(data.token);
@@ -174,8 +175,7 @@ export default function DocsApiPage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("apident:token");
-    localStorage.removeItem("apident:user");
+    clearSessionStorage();
     setIsAuthenticated(false);
     setDevUser(null);
     setDevToken("");
@@ -278,8 +278,11 @@ export default function DocsApiPage() {
                 <span>Dev: <strong>{devUser?.name || "Imam Ariadi"}</strong> ({devUser?.email || "imamariadi775@gmail.com"})</span>
               </div>
 
+              <Link to="/dashboard/developer" className="text-xs bg-[#C9A24A] hover:bg-[#b58e36] text-[#1C1710] px-3 py-1.5 rounded-lg font-bold transition">
+                Developer Center
+              </Link>
               <Link to="/dashboard/clinic" className="text-xs bg-stone-800 hover:bg-stone-700 text-stone-200 px-3 py-1.5 rounded-lg font-semibold transition">
-                Dashboard
+                Dashboard Klinik
               </Link>
 
               <button
@@ -345,8 +348,8 @@ function getOpenApiSpec(apiBaseUrl: string) {
                   type: "object",
                   required: ["login", "password"],
                   properties: {
-                    login: { type: "string", example: "imamariadi775@gmail.com", description: "Nomor WhatsApp (+62...) atau alamat email" },
-                    password: { type: "string", example: "Persib1933", description: "Password akun" },
+                    login: { type: "string", example: "developer@aestheticpondokindah.com", description: "Nomor WhatsApp (+62...) atau alamat email" },
+                    password: { type: "string", example: "********", description: "Password akun" },
                   },
                 },
               },

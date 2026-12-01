@@ -115,6 +115,10 @@ class Consultation extends Model
 
     public function isManagedBy(User $doctor): bool
     {
+        if (method_exists($doctor, 'isDeveloper') && $doctor->isDeveloper()) {
+            return true;
+        }
+
         if ($this->type === 'quick' && !$this->doctor_id) {
             return true;
         }
@@ -138,6 +142,10 @@ class Consultation extends Model
      */
     public function isParticipant(User $user): bool
     {
+        if (method_exists($user, 'isDeveloper') && $user->isDeveloper()) {
+            return true;
+        }
+
         if (in_array($user->role, ['clinic_admin', 'clinic', 'admin'], true)) {
             return true;
         }

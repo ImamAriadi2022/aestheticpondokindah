@@ -82,6 +82,7 @@ use App\Http\Controllers\Api\Guest\Settings\ClinicSettingPublicController;
 use App\Http\Controllers\Api\Guest\About\AboutPublicController;
 use App\Http\Controllers\Api\Guest\Home\HomePublicController;
 use App\Http\Controllers\Api\Guest\Legal\LegalPublicController;
+use App\Http\Controllers\Api\Developer\DeveloperProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -461,6 +462,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/doctor/medical-records/{id}/odontogram/tooth', [OdontogramController::class, 'updateTooth']);
         Route::post('/doctor/medical-records/{id}/odontogram/bulk', [OdontogramController::class, 'bulkUpdate']);
     });
+
+    // =========================================================================
+    // 5b. DEVELOPER COMMAND CENTER & /imam-ariadi CRUD ROUTES (Strict Developer)
+    // =========================================================================
+    Route::middleware('role:developer')->prefix('developer')->group(function () {
+        Route::get('/profile', [DeveloperProfileController::class, 'show']);
+        Route::put('/profile', [DeveloperProfileController::class, 'update']);
+        Route::post('/profile/items', [DeveloperProfileController::class, 'storeItem']);
+        Route::put('/profile/items/{id}', [DeveloperProfileController::class, 'updateItem']);
+        Route::delete('/profile/items/{id}', [DeveloperProfileController::class, 'destroyItem']);
+        Route::get('/system-overview', [DeveloperProfileController::class, 'systemOverview']);
+    });
 });
 
 // =========================================================================
@@ -505,6 +518,8 @@ Route::prefix('public')->group(function () {
     Route::get('/about', [AboutPublicController::class, 'show']);
     Route::get('/home', [HomePublicController::class, 'show']);
     Route::get('/legal/{type}', [LegalPublicController::class, 'show']);
+    Route::get('/developer-profile', [DeveloperProfileController::class, 'publicShow']);
+    Route::get('/developer-profile/{slug}', [DeveloperProfileController::class, 'publicShow']);
 });
 
 // Top-level Public Aliases (direct without /public prefix)

@@ -96,6 +96,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BranchSeeder::class);
         $this->call(WilayahSeeder::class);
         $this->call(PublicInfoSeeder::class);
+        $this->call(DeveloperProfileSeeder::class);
         $this->call(NormalizeDoctorSchedulesAndReservationsSeeder::class);
     }
 }

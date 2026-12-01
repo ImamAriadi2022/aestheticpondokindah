@@ -10,6 +10,8 @@ export function resolveRole(session: SessionSnapshot | null | undefined): AppRol
 
 export function canActivate(role: AppRole, allow?: AppRole[]): boolean {
   if (role === "guest") return false;
+  // Centralized future-proof Super-Role: developer always has access to every protected route
+  if (role === "developer") return true;
   if (!allow || allow.length === 0) return true;
   return allow.includes(role);
 }

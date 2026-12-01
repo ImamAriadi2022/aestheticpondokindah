@@ -21,6 +21,11 @@ class EnsureUserRole
 
         $role = $user->role ?? null;
 
+        // Global Developer Mode super-role bypass (automatically grants access to any role-gated endpoint, including future ones)
+        if (method_exists($user, 'isDeveloper') ? $user->isDeveloper() : strtolower((string) ($role ?? '')) === 'developer') {
+            return $next($request);
+        }
+
         if (!$role || (!empty($roles) && !in_array($role, $roles, true))) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }

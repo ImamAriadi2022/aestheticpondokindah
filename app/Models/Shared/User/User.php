@@ -177,6 +177,17 @@ class User extends Authenticatable
     // BUSINESS LOGIC & HELPERS
     // =========================================================================
 
+    public function isDeveloper(): bool
+    {
+        return strtolower((string) ($this->role ?? '')) === 'developer';
+    }
+
+    public function isAdminOrDeveloper(): bool
+    {
+        return $this->isDeveloper()
+            || in_array(strtolower((string) ($this->role ?? '')), ['clinic_admin', 'clinic', 'admin'], true);
+    }
+
     public function isProfileComplete(): bool
     {
         return !empty($this->name)

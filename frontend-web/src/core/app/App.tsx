@@ -13,14 +13,24 @@ import { GuestSessionProvider } from "@/features/guest/consultation/services/Gue
 import NotFoundPage from "@/shared/pages/NotFoundPage";
 import ForbiddenPage from "@/shared/pages/ForbiddenPage";
 import { getSession } from "@/core/auth/services/session";
-import { getDefaultDashboardPath } from "@/core/permissions/index";
+import { getDefaultDashboardPath, normalizeRole, ROLES } from "@/core/permissions/index";
+import DeveloperModeBar from "@/core/components/DeveloperModeBar";
 
 import { isSessionExpired, touchSessionLastActive, clearSessionStorage } from "@/core/auth/services/sessionTtl";
 import { apiClient } from "@/core/api/apiClient";
 
-function PublicRouteRedirect({ children }: { children: React.ReactNode }) {
+function PublicRouteRedirect({
+  children,
+  allowDeveloper = false,
+}: {
+  children: React.ReactNode;
+  allowDeveloper?: boolean;
+}) {
   const session = getSession();
   if (session && session.role && (session.role as string) !== "guest") {
+    if (allowDeveloper && normalizeRole(session.role) === ROLES.DEVELOPER) {
+      return <>{children}</>;
+    }
     return <Navigate to={getDefaultDashboardPath(session.role) || "/dashboard/user"} replace />;
   }
   return <>{children}</>;
@@ -123,8 +133,10 @@ const BookingRequestDetailPage = lazy(() => import("@/features/guest/reservation
 const OnboardingPage = lazy(() => import("@/features/guest/onboarding/pages/Onboarding"));
 const MobileLoginPage = lazy(() => import("@/core/auth/pages/MobileLogin"));
 
-// Developer API Documentation
+// Developer Pages
 const DocsApiPage = lazy(() => import("@/features/developer/pages/DocsApiPage"));
+const DeveloperDashboardPage = lazy(() => import("@/features/developer/pages/DeveloperDashboard"));
+const ImamAriadiPage = lazy(() => import("@/features/developer/pages/ImamAriadiPage"));
 
 // Role-aware wrappers: select doctor-specific pages when session role is doctor
 function isDoctorSession() {
@@ -267,7 +279,7 @@ export default function App() {
         <ErrorBoundary>
           <RouteTransition>
             <Routes>
-              <Route path="/" element={<PublicRouteRedirect><HomePage /></PublicRouteRedirect>} />
+              <Route path="/" element={<PublicRouteRedirect allowDeveloper><HomePage /></PublicRouteRedirect>} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/doctors" element={<DoctorsPage />} />
               <Route path="/cerita" element={<CeritaPage />} />
@@ -488,6 +500,10 @@ export default function App() {
                 }
               />
 
+              {/* Developer & Creator Routes */}
+              <Route path="/imam-ariadi" element={<ImamAriadiPage />} />
+              <Route path="/dashboard/developer" element={<DeveloperDashboardPage />} />
+
               {/* Shared pages */}
               <Route path="/403" element={<ForbiddenPage />} />
               <Route path="*" element={<NotFoundPage />} />
@@ -506,6 +522,7 @@ export default function App() {
       <GlobalNotificationManager />
       <PushNotificationBanner />
       <ToastViewport />
+      <DeveloperModeBar />
       <PwaManager />
       </Router>
     </GuestSessionProvider>

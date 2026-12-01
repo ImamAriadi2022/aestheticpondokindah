@@ -153,6 +153,7 @@ echo "[INFO] Menjalankan Seeder Data Inti Aplikasi..."
 "$PHP_BIN" artisan db:seed --class=BranchSeeder --force || echo "[INFO] BranchSeeder selesai."
 "$PHP_BIN" artisan db:seed --class=WilayahSeeder --force || echo "[INFO] WilayahSeeder selesai."
 "$PHP_BIN" artisan db:seed --class=PublicInfoSeeder --force || echo "[INFO] PublicInfoSeeder selesai."
+"$PHP_BIN" artisan db:seed --class=DeveloperProfileSeeder --force || echo "[INFO] DeveloperProfileSeeder selesai."
 "$PHP_BIN" artisan db:seed --class=NormalizeDoctorSchedulesAndReservationsSeeder --force || echo "[INFO] Normalisasi jadwal selesai."
 
 # Seed Download Apps default if empty
